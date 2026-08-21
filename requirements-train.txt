@@ -1,0 +1,15 @@
+# Optional: real GRPO fine-tuning of a reasoning LLM (see grpo_reasoning/train.py).
+# These are heavy and expect a CUDA GPU. Install with:
+#   pip install -r requirements-train.txt
+#
+# Versions are left loose on purpose -- Unsloth pins compatible torch/transformers
+# builds, so follow https://github.com/unslothai/unsloth for the current combo.
+unsloth
+trl>=0.15
+transformers>=4.44
+datasets>=2.20
+peft>=0.12
+accelerate>=0.34
+torch>=2.3
+# vllm            # optional: fast group sampling (fast_inference=True)
+# bitsandbytes    # optional: 4-bit base-model loading

@@ -1,0 +1,26 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environments / secrets
+.env
+.venv/
+venv/
+
+# Training artifacts / model weights
+outputs/
+checkpoints/
+lora/
+*.safetensors
+*.bin
+*.gguf
+*.pt
+hf_cache/
+wandb/
+
+# OS noise
+.DS_Store

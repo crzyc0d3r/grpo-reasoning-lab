@@ -1,0 +1,4 @@
+# Core dependencies for the offline reward + advantage engine, demo, and tests.
+# Everything here is light and CPU-only -- no model, GPU, or network required.
+numpy>=1.24
+pytest>=7.4
