@@ -1,8 +1,6 @@
-# grpo-reasoning-lab
+# GRPO for reasoning tasks
 
-Turn a base LLM into a **reasoning** model with **GRPO** (Group Relative Policy
-Optimization) — reinforcement fine-tuning driven by *deterministic reward
-functions* instead of human labels or a learned reward model.
+Explore **Group Relative Policy Optimization (GRPO)** on math problems. Score responses with deterministic reward functions, compare each score with its group, then optionally fine-tune a model on a GPU.
 
 This repo separates the two ideas that make GRPO work and makes them runnable on
 their own:
@@ -29,11 +27,13 @@ GRPO (introduced in [DeepSeekMath](https://arxiv.org/abs/2402.03300)) drops the
 value network used by PPO. For each prompt it samples `G` candidate responses,
 scores them, and computes each response's advantage relative to its own group:
 
-```
-A_i = (r_i - mean(r_group)) / (std(r_group) + eps)
+```math
+A_i = \frac{r_i - \mu_{\mathrm{group}}}{\sigma_{\mathrm{group}}+\epsilon}
 ```
 
-No critic, no labels — just a reward you can compute in code.
+The group mean and population standard deviation come from the sampled rewards.
+The implementation adds $`\epsilon=10^{-4}`$ so a group of identical rewards produces
+zero advantages. The answer checker still needs a reference answer.
 
 ## The reward stack
 
@@ -85,25 +85,7 @@ grpo-reasoning-lab/
 
 ## Architecture / data flow
 
-```mermaid
-flowchart TD
-    A["Prompt<br/>(system + math question)"] --> B["Policy LLM<br/>samples a GROUP of G responses"]
-    B --> C["Deterministic reward functions<br/>match_format_exactly · match_format_approximately<br/>check_answer · check_numbers"]
-    C --> D["aggregate_rewards<br/>sum -> one reward per response"]
-    D --> E["group_relative_advantages<br/>A_i = (r_i - mean) / (std + eps)"]
-    E --> F["GRPO update<br/>push policy toward high-advantage responses"]
-    F -. next step .-> B
-
-    subgraph offline["Runs offline in this repo (no model needed)"]
-        C
-        D
-        E
-    end
-    subgraph gpu["grpo_reasoning/train.py (needs GPU + TRL/Unsloth)"]
-        B
-        F
-    end
-```
+![GRPO for reasoning tasks · Architecture and data flow](docs/architecture.svg)
 
 The boxed **offline** stages are what `demo.py` and the test-suite exercise
 directly. Wiring them to a real policy model (the **gpu** stages) is what
